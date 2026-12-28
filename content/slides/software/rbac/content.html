@@ -1,0 +1,2321 @@
+<style>
+  #app {
+    --bg-top: #edf5ff;
+    --bg-bottom: #dcebff;
+    --navy: #1e293b;
+    --navy-soft: #334155;
+    --slate: #64748b;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --purple-light: #ede9fe;
+    --purple-mid: #ddd6fe;
+    --purple-stroke: #6d28d9;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    color: var(--navy);
+    background: linear-gradient(145deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(#app, #app *, #app *::before, #app *::after) {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .slide-body-sandbox #app {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  body > #app {
+    height: 100dvh;
+  }
+
+  #app:fullscreen,
+  #app:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100dvh !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #app .fullscreen-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 32;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: rgba(248, 250, 252, 0.96);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  #app .fullscreen-btn:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+  }
+
+  #app .fullscreen-btn:active {
+    transform: scale(0.96);
+  }
+
+  #app .fullscreen-btn:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  #app .fullscreen-btn svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+  }
+
+  #app button:focus-visible,
+  #app [role="checkbox"]:focus-visible,
+  #app [role="tab"]:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  #app .mode-view {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+  }
+
+  #app .hidden {
+    display: none !important;
+  }
+
+  /* 共用左下角毛玻璃漂浮模式切換列 */
+  #app .floating-mode-dock {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 25;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(30, 41, 59, 0.18);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  }
+
+  #app .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--navy-soft);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  #app .dock-btn:hover {
+    color: var(--navy);
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  #app .dock-btn.active {
+    background: var(--navy);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.25);
+  }
+
+  #app .stage-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* =========================================
+      模式 A：動畫示範（左右雙欄）
+      ========================================= */
+  #app .lesson-stage-wrap {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #app .step-pills-bar {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  #app .step-pills-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #app .step-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid #94a3b8;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+
+  #app .step-pill:hover {
+    border-color: var(--navy);
+    transform: translateY(-1px);
+  }
+
+  #app .step-pill.active {
+    background: var(--blue);
+    border-color: var(--navy);
+    color: #ffffff;
+    box-shadow: 0 2px 0 var(--navy);
+  }
+
+  #app .step-pill.danger.active { background: var(--red); }
+  #app .step-pill.warn.active { background: var(--amber); }
+  #app .step-pill.safe.active { background: var(--green); }
+
+  /* 右側超精簡解說側欄 */
+  #app aside.lesson-sidebar {
+    width: clamp(270px, 26vw, 316px);
+    min-width: 270px;
+    max-width: 316px;
+    background: rgba(255, 255, 255, 0.96);
+    border-left: 2px solid var(--border);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 15;
+  }
+
+  #app .sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #app .step-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 42px;
+  }
+
+  #app .step-badge {
+    align-self: flex-start;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 1.5px solid #93c5fd;
+  }
+
+  #app .step-badge.danger { background: var(--red-light); color: var(--red); border-color: #fca5a5; }
+  #app .step-badge.warn { background: var(--amber-light); color: #b45309; border-color: #fcd34d; }
+  #app .step-badge.safe { background: var(--green-light); color: var(--green); border-color: #6ee7b7; }
+
+  #app .step-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  #app .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #app .metric-card {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  #app .metric-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--slate);
+    margin-bottom: 2px;
+  }
+
+  #app .metric-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  #app .metric-val.danger { color: var(--red); }
+  #app .metric-val.warn { color: #b45309; }
+  #app .metric-val.safe { color: var(--green); }
+
+  #app .points-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  #app .points-list li {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--navy-soft);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  #app .points-list li::before {
+    content: "•";
+    position: absolute;
+    left: 2px;
+    font-weight: 900;
+    color: var(--blue);
+  }
+
+  #app .compare-pill {
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  #app .compare-401 { color: var(--red); }
+  #app .compare-403 { color: #b45309; }
+
+  /* 底部固定控制區與向上浮動抽屜 */
+  #app .drawer-anchor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #app .drawer-toggle-btn {
+    width: 100%;
+    background: #f1f5f9;
+    border: 1.5px solid #94a3b8;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  #app .drawer-toggle-btn:hover { background: #e2e8f0; }
+
+  #app .floating-drawer {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.36);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 40;
+  }
+
+  #app .floating-drawer.open { display: flex; }
+
+  #app .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+
+  #app .drawer-close {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    font-size: 15px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  #app .code-box {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.42;
+    background: #1e293b;
+    padding: 10px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow-y: auto;
+    user-select: text;
+  }
+
+  #app .ctrl-bar {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr 44px;
+    gap: 6px;
+  }
+
+  #app .ctrl-btn {
+    border: 2px solid var(--navy);
+    background: #ffffff;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--navy);
+    white-space: nowrap;
+    transition: transform 0.1s ease, background 0.14s ease;
+  }
+
+  #app .ctrl-btn:hover:not(:disabled) { background: #f1f5f9; }
+  #app .ctrl-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  #app .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+  #app .ctrl-btn.play { background: var(--blue); color: #ffffff; }
+  #app .ctrl-btn.play.playing { background: var(--amber); color: #ffffff; }
+
+  /* =========================================
+      模式 B：權限實驗台（上方雙欄緊湊控制帶 + 下方寬敞舞台）
+      ========================================= */
+  #app #view-lab {
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  #app .lab-top-band {
+    display: grid;
+    grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  #app #view-lab .lab-top-band > .lab-card:last-child {
+    padding-right: 54px;
+  }
+
+  #app .lab-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.05);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #app .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #app .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  #app .head-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #app .mini-btn {
+    background: #f1f5f9;
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #app .mini-btn:hover { background: #e2e8f0; }
+
+  #app .matrix-scroll {
+    overflow-x: auto;
+  }
+
+  #app table.rbac-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  #app table.rbac-table th,
+  #app table.rbac-table td {
+    border: 1.5px solid #e2e8f0;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  #app table.rbac-table th {
+    background: #f8fafc;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  #app table.rbac-table td.api-col {
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  #app .m-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-right: 4px;
+    min-width: 62px;
+    text-align: center;
+  }
+
+  #app .m-GET { background: var(--blue-light); color: #1d4ed8; }
+  #app .m-POST { background: var(--green-light); color: #047857; }
+  #app .m-PUT { background: var(--amber-light); color: #b45309; }
+  #app .m-DELETE { background: var(--red-light); color: #b91c1c; }
+
+  #app .api-txt {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  #app .cell-btn {
+    width: 100%;
+    min-width: 72px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    border: 2px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #app .cell-btn[aria-checked="true"] {
+    background: var(--green-light);
+    color: #065f46;
+    border-color: var(--green);
+  }
+
+  #app .cell-btn[aria-checked="false"] {
+    background: var(--red-light);
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+
+  #app .allow-cell {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy-soft);
+    text-align: left !important;
+    white-space: nowrap;
+  }
+
+  /* 右上：身分切換與 API 呼叫台 */
+  #app .role-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  #app .sub-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--slate);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+
+  #app .role-chip {
+    border: 2px solid #94a3b8;
+    background: #f8fafc;
+    color: var(--navy);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #app .role-chip[aria-pressed="true"] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+
+  #app .role-chip.r-none[aria-pressed="true"] {
+    background: var(--red);
+    border-color: #991b1b;
+  }
+
+  #app .role-chip.r-expired[aria-pressed="true"] {
+    background: var(--amber);
+    border-color: #92400e;
+  }
+
+  #app .api-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  #app .api-btn {
+    border: 2px solid var(--navy);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 8px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--navy);
+    white-space: nowrap;
+    transition: transform 0.1s ease;
+  }
+
+  #app .api-btn:active { transform: translateY(2px); box-shadow: none; }
+  #app .api-btn.GET { background: var(--blue); }
+  #app .api-btn.POST { background: var(--green); }
+  #app .api-btn.PUT { background: var(--amber); }
+  #app .api-btn.DELETE { background: var(--red); }
+
+  /* 下方寬敞互動舞台與 JSON 區 */
+  #app .lab-bottom-band {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 68%) minmax(0, 32%);
+    gap: 10px;
+  }
+
+  #app .lab-canvas-wrap {
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+  }
+
+  #app .lab-json-panel {
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    position: relative;
+  }
+
+  #app .json-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #app .json-endpoint {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #app .status-pill {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: var(--navy);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #app .status-pill.s-401 { background: var(--red-light); color: #991b1b; }
+  #app .status-pill.s-403 { background: var(--amber-light); color: #92400e; }
+  #app .status-pill.s-ok { background: var(--green-light); color: #065f46; }
+
+  #app .json-box {
+    flex: 1;
+    min-height: 0;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.44;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+
+  /* 嵌入式低高度視窗緊湊配置（維持全版免捲動體驗） */
+  #app.is-compact .fullscreen-btn {
+    top: 9px;
+    right: 11px;
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+  }
+  #app.is-compact .fullscreen-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  #app.is-compact aside.lesson-sidebar {
+    padding: 11px 13px 10px;
+    gap: 8px;
+  }
+  #app.is-compact .sidebar-top {
+    gap: 8px;
+  }
+  #app.is-compact .step-head {
+    gap: 4px;
+    padding-right: 40px;
+  }
+  #app.is-compact .step-badge {
+    font-size: 13px;
+    padding: 2px 9px;
+  }
+  #app.is-compact .step-title {
+    font-size: 17px;
+  }
+  #app.is-compact .metric-card {
+    padding: 6px 8px;
+  }
+  #app.is-compact .metric-label {
+    font-size: 13px;
+  }
+  #app.is-compact .metric-val {
+    font-size: 14.5px;
+  }
+  #app.is-compact .points-list {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  #app.is-compact .points-list li {
+    font-size: 13.5px;
+    line-height: 1.38;
+  }
+  #app.is-compact .compare-pill {
+    padding: 6px 9px;
+    font-size: 13.5px;
+    gap: 2px;
+  }
+  #app.is-compact .drawer-toggle-btn {
+    font-size: 13.5px;
+    padding: 5px 10px;
+  }
+  #app.is-compact .ctrl-btn {
+    font-size: 13.5px;
+    padding: 6px 4px;
+  }
+  #app.is-compact #view-lab {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  #app.is-compact .lab-card {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+  #app.is-compact #view-lab .lab-top-band > .lab-card:last-child {
+    padding-right: 48px;
+  }
+  #app.is-compact table.rbac-table th,
+  #app.is-compact table.rbac-table td {
+    padding: 3px 5px;
+  }
+  #app.is-compact .cell-btn {
+    font-size: 13.5px;
+    padding: 2px 5px;
+    min-width: 64px;
+  }
+  #app.is-compact .m-badge,
+  #app.is-compact .api-txt,
+  #app.is-compact .allow-cell,
+  #app.is-compact .role-chip,
+  #app.is-compact .api-btn {
+    font-size: 13.5px;
+  }
+  #app.is-compact .role-chip {
+    padding: 3px 8px;
+  }
+  #app.is-compact .api-btn {
+    padding: 6px 5px;
+  }
+
+  /* 窄螢幕 / 平板 / 手機響應式適配 */
+  @media (max-width: 960px), (max-height: 559px) {
+    #app {
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+    #app .mode-view {
+      flex-direction: column;
+      height: auto;
+      overflow: visible;
+    }
+    #app .lesson-stage-wrap {
+      height: 410px;
+      min-height: 320px;
+      flex: none;
+    }
+    #app .step-pills-bar {
+      padding-right: 44px;
+    }
+    #app aside.lesson-sidebar {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      border-left: none;
+      border-top: 2px solid var(--border);
+    }
+    #app .sidebar-top {
+      overflow-y: visible;
+    }
+    #app .step-head {
+      padding-right: 0;
+    }
+    #app .floating-drawer {
+      position: static;
+    }
+    #app .lab-top-band,
+    #app .lab-bottom-band {
+      grid-template-columns: 1fr;
+    }
+    #app #view-lab .lab-top-band > .lab-card:first-child .card-head {
+      padding-right: 44px;
+    }
+    #app #view-lab .lab-top-band > .lab-card:last-child {
+      padding-right: 12px;
+    }
+    #app .lab-canvas-wrap {
+      height: 320px;
+      min-height: 280px;
+    }
+    #app .json-box {
+      max-height: 260px;
+    }
+  }
+</style>
+<div id="app" data-fit-viewport="true">
+  <button id="btn-fullscreen" class="fullscreen-btn" type="button" aria-label="切換全螢幕" title="全螢幕切換" aria-pressed="false">
+    <svg id="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    </svg>
+    <svg id="fs-icon-compress" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+    </svg>
+  </button>
+  <!-- 模式 A：動畫示範 -->
+  <section id="view-lesson" class="mode-view" role="tabpanel" aria-label="動畫示範">
+    <div class="lesson-stage-wrap" id="lesson-stage-wrap">
+      <canvas id="lesson-canvas" class="stage-canvas" aria-label="Middleware 與 RBAC 攔截管線動畫舞台"></canvas>
+
+      <!-- 左上角精簡步驟膠囊列（強制不換行、絕不裁切） -->
+      <div class="step-pills-bar" role="group" aria-label="動畫步驟切換">
+        <button class="step-pill active" data-step="0">1. 管線就緒</button>
+        <button class="step-pill danger" data-step="1">2. 無標頭 → 401</button>
+        <button class="step-pill warn" data-step="2">3. staff → 403</button>
+        <button class="step-pill safe" data-step="3">4. admin → 200</button>
+      </div>
+
+      <!-- 左下角毛玻璃漂浮模式切換列 -->
+      <div class="floating-mode-dock" id="lesson-mode-dock" role="tablist" aria-label="切換模式">
+        <button class="dock-btn active" data-mode="lesson" role="tab" aria-selected="true">動畫示範</button>
+        <button class="dock-btn" data-mode="lab" role="tab" aria-selected="false">權限實驗台</button>
+      </div>
+    </div>
+
+    <aside class="lesson-sidebar">
+      <div class="sidebar-top">
+        <div class="step-head">
+          <span id="l-badge" class="step-badge">步驟 1 / 4</span>
+          <h2 id="l-title" class="step-title">管線就緒</h2>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-label">HTTP 狀態</div>
+            <div id="l-status" class="metric-val">待命</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">攔截關卡</div>
+            <div id="l-gate" class="metric-val">無</div>
+          </div>
+        </div>
+
+        <ul id="l-points" class="points-list"></ul>
+
+        <div class="compare-pill">
+          <span class="compare-401">401 未通過身分驗證</span>
+          <span class="compare-403">403 已登入但權限不足</span>
+        </div>
+      </div>
+
+      <div class="drawer-anchor">
+        <div id="lesson-drawer" class="floating-drawer" role="dialog" aria-label="程式碼與 JSON">
+          <div class="drawer-head">
+            <span id="l-drawer-title">程式碼 / JSON</span>
+            <button class="drawer-close" data-close="lesson-drawer">關閉 ✕</button>
+          </div>
+          <pre id="l-drawer-code" class="code-box"></pre>
+        </div>
+
+        <button id="btn-lesson-drawer" class="drawer-toggle-btn" aria-expanded="false">
+          <span>檢視程式碼 / JSON</span>
+          <span id="l-drawer-arrow">▲</span>
+        </button>
+
+        <div class="ctrl-bar">
+          <button id="btn-prev" class="ctrl-btn" title="上一步 (←)" disabled>◀</button>
+          <button id="btn-replay" class="ctrl-btn" title="重播 (R)">重播 ↻</button>
+          <button id="btn-autoplay" class="ctrl-btn play" aria-pressed="false">連續播</button>
+          <button id="btn-next" class="ctrl-btn" title="下一步 (→)">▶</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 模式 B：權限實驗台 -->
+  <section id="view-lab" class="mode-view hidden" role="tabpanel" aria-label="權限實驗台">
+    <!-- 上方雙欄緊湊控制帶 -->
+    <div class="lab-top-band">
+      <div class="lab-card">
+        <div class="card-head">
+          <h2 class="card-title">RBAC 權限矩陣</h2>
+          <div class="head-actions">
+            <button id="btn-reset-matrix" class="mini-btn">還原預設</button>
+            <button id="btn-clear-logs" class="mini-btn">清空紀錄</button>
+          </div>
+        </div>
+        <div class="matrix-scroll">
+          <table class="rbac-table" aria-label="RBAC 角色權限矩陣">
+            <thead>
+              <tr>
+                <th style="text-align:left;">API 路由</th>
+                <th>admin</th>
+                <th>manager</th>
+                <th>staff</th>
+                <th style="text-align:left;">允許清單</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lab-card" style="justify-content:center; gap:10px;">
+        <div class="role-row" role="group" aria-label="目前身分">
+          <span class="sub-label">目前身分</span>
+          <button class="role-chip r-none" data-role="none" aria-pressed="false">未登入</button>
+          <button class="role-chip r-expired" data-role="expired" aria-pressed="false">過期 JWT</button>
+          <button class="role-chip" data-role="staff" aria-pressed="true">staff</button>
+          <button class="role-chip" data-role="manager" aria-pressed="false">manager</button>
+          <button class="role-chip" data-role="admin" aria-pressed="false">admin</button>
+        </div>
+
+        <div>
+          <div class="sub-label" style="margin-bottom:5px;">送出請求</div>
+          <div class="api-grid" role="group" aria-label="API 呼叫按鈕">
+            <button class="api-btn GET" data-api="get-projects">GET /projects</button>
+            <button class="api-btn POST" data-api="post-projects">POST /projects</button>
+            <button class="api-btn PUT" data-api="put-project">PUT /projects/5</button>
+            <button class="api-btn DELETE" data-api="delete-project">DELETE /projects/5</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下方寬敞互動舞台與 JSON 區 -->
+    <div class="lab-bottom-band">
+      <div class="lab-canvas-wrap" id="lab-stage-wrap">
+        <canvas id="lab-canvas" class="stage-canvas" aria-label="即時 RBAC 中介層攔截管線"></canvas>
+
+        <!-- 左下角毛玻璃漂浮模式切換列 -->
+        <div class="floating-mode-dock" id="lab-mode-dock" role="tablist" aria-label="切換模式">
+          <button class="dock-btn" data-mode="lesson" role="tab" aria-selected="false">動畫示範</button>
+          <button class="dock-btn active" data-mode="lab" role="tab" aria-selected="true">權限實驗台</button>
+        </div>
+      </div>
+
+      <div class="lab-json-panel">
+        <div class="json-head">
+          <span id="lab-endpoint-title" class="json-endpoint">DELETE /api/v1/projects/5</span>
+          <span id="lab-status-pill" class="status-pill">待命</span>
+        </div>
+
+        <pre id="lab-json-box" class="json-box"></pre>
+
+        <div class="drawer-anchor">
+          <div id="lab-drawer" class="floating-drawer" role="dialog" aria-label="Express 中介層程式碼">
+            <div class="drawer-head">
+              <span>Express 中介層程式碼</span>
+              <button class="drawer-close" data-close="lab-drawer">關閉 ✕</button>
+            </div>
+            <pre class="code-box">function authMiddleware(req, res, next) {
+const token = req.headers.authorization;
+if (!token) return res.status(401).json({
+  code: "MISSING_AUTH_HEADER",
+  error: "Unauthorized"
+});
+if (isExpired(token)) return res.status(401).json({
+  code: "TOKEN_EXPIRED",
+  error: "Unauthorized"
+});
+req.user = decodeJwt(token);
+next();
+}
+
+function rbacMiddleware(allowedRoles) {
+return (req, res, next) => {
+  if (!allowedRoles.includes(req.user.role)) {
+    return res.status(403).json({
+      code: "INSUFFICIENT_ROLE",
+      error: "Forbidden",
+      currentRole: req.user.role,
+      requiredRoles: allowedRoles
+    });
+  }
+  next();
+};
+}</pre>
+          </div>
+
+          <button id="btn-lab-drawer" class="drawer-toggle-btn" aria-expanded="false">
+            <span>Express 中介層程式碼</span>
+            <span id="lab-drawer-arrow">▲</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    // =========================================================
+    // 1. 統一核心知識模型（兩模式共用同一套權限邏輯）
+    // =========================================================
+    const ROLES = ["admin", "manager", "staff"];
+
+    const ENDPOINTS = [
+      { key: "get-projects", method: "GET", path: "/api/v1/projects", shortPath: "/projects", dbOp: "SELECT", okStatus: 200, okText: "200 OK", writesDb: false, logTag: "GET" },
+      { key: "post-projects", method: "POST", path: "/api/v1/projects", shortPath: "/projects", dbOp: "INSERT", okStatus: 201, okText: "201 Created", writesDb: true, logTag: "POST" },
+      { key: "put-project", method: "PUT", path: "/api/v1/projects/5", shortPath: "/projects/5", dbOp: "UPDATE", okStatus: 200, okText: "200 OK", writesDb: true, logTag: "PUT" },
+      { key: "delete-project", method: "DELETE", path: "/api/v1/projects/5", shortPath: "/projects/5", dbOp: "DELETE", okStatus: 200, okText: "200 OK", writesDb: true, logTag: "DELETE" }
+    ];
+
+    function createDefaultMatrix() {
+      return {
+        "get-projects": { admin: true, manager: true, staff: true },
+        "post-projects": { admin: true, manager: true, staff: false },
+        "put-project": { admin: true, manager: true, staff: false },
+        "delete-project": { admin: true, manager: false, staff: false }
+      };
+    }
+
+    const IDENTITY_INFO = {
+      none: { badge: "未登入", header: "（未附帶 Authorization）" },
+      expired: { badge: "過期 JWT", header: "Bearer eyJ...expExpired" },
+      staff: { badge: 'role: "staff"', header: "Bearer eyJ...validStaff" },
+      manager: { badge: 'role: "manager"', header: "Bearer eyJ...validManager" },
+      admin: { badge: 'role: "admin"', header: "Bearer eyJ...validAdmin" }
+    };
+
+    function getAllowedRoles(matrix, endpointKey) {
+      const row = matrix[endpointKey] || {};
+      return ROLES.filter(r => Boolean(row[r]));
+    }
+
+    function formatAllowShort(allowedRoles) {
+      if (allowedRoles.length === 0) return "無";
+      if (allowedRoles.length === ROLES.length) return "全部角色";
+      return allowedRoles.join(", ");
+    }
+
+    function evaluateRequest(identity, endpointKey, matrix) {
+      const ep = ENDPOINTS.find(e => e.key === endpointKey) || ENDPOINTS[3];
+      const allowedRoles = getAllowedRoles(matrix, ep.key);
+      const idInfo = IDENTITY_INFO[identity];
+
+      if (identity === "none") {
+        return {
+          ok: false, status: 401, statusText: "401", fullStatusText: "401 Unauthorized",
+          failedGate: "auth", auth: "fail", rbac: "skip", ctrl: "idle",
+          ep, identity, allowedRoles, headerPreview: idInfo.header,
+          json: {
+            code: "MISSING_AUTH_HEADER",
+            error: "Unauthorized",
+            message: "缺少 Authorization 請求標頭，請先登入。"
+          }
+        };
+      }
+
+      if (identity === "expired") {
+        return {
+          ok: false, status: 401, statusText: "401", fullStatusText: "401 Unauthorized",
+          failedGate: "auth", auth: "fail", rbac: "skip", ctrl: "idle",
+          ep, identity, allowedRoles, headerPreview: idInfo.header,
+          json: {
+            code: "TOKEN_EXPIRED",
+            error: "Unauthorized",
+            message: "JWT 權杖已過期，請重新登入。"
+          }
+        };
+      }
+
+      if (!allowedRoles.includes(identity)) {
+        return {
+          ok: false, status: 403, statusText: "403", fullStatusText: "403 Forbidden",
+          failedGate: "rbac", auth: "pass", rbac: "fail", ctrl: "idle",
+          ep, identity, allowedRoles, headerPreview: idInfo.header,
+          json: {
+            code: "INSUFFICIENT_ROLE",
+            error: "Forbidden",
+            message: "角色權限不足，無法存取此路由。",
+            currentRole: identity,
+            requiredRoles: allowedRoles
+          }
+        };
+      }
+
+      return {
+        ok: true, status: ep.okStatus, statusText: ep.okStatus === 201 ? "201" : "200 OK", fullStatusText: ep.okText,
+        failedGate: null, auth: "pass", rbac: "pass", ctrl: "done",
+        ep, identity, allowedRoles, headerPreview: idInfo.header,
+        json: {
+          status: ep.okStatus,
+          message: `${ep.method} ${ep.path} 執行成功`,
+          currentRole: identity,
+          auditLogId: ep.writesDb ? "PENDING" : null
+        }
+      };
+    }
+
+    // =========================================================
+    // 2. 動畫示範 4 步驟資料（極簡重點，零長句）
+    // =========================================================
+    const LESSON_STEPS = [
+      {
+        badge: "步驟 1 / 4", type: "neutral", title: "管線就緒",
+        statusText: "待命", gateText: "無",
+        points: [
+          "路由依序掛載 auth 與 rbac 兩道中介層。",
+          "此刪除路由僅允許 admin 角色通過。"
+        ],
+        drawerTitle: "路由中介層設定",
+        code: `app.delete(
+"/api/v1/projects/:id",
+authMiddleware,            // 檢查 JWT
+rbacMiddleware(["admin"]), // 比對允許清單
+deleteProjectController
+);`,
+        identity: "none", runAnim: false
+      },
+      {
+        badge: "步驟 2 / 4", type: "danger", title: "無標頭 → 401",
+        statusText: "401 Unauthorized", gateText: "auth",
+        points: [
+          "未附帶 Authorization，在第一道 auth 被攔截。",
+          "直接回傳 401，後續 rbac 與資料庫未執行。"
+        ],
+        drawerTitle: "401 回應 JSON",
+        code: `// 請求標頭：未附帶 Authorization
+{
+"code": "MISSING_AUTH_HEADER",
+"error": "Unauthorized",
+"message": "缺少 Authorization 請求標頭，請先登入。"
+}`,
+        identity: "none", runAnim: true
+      },
+      {
+        badge: "步驟 3 / 4", type: "warn", title: "staff → 403",
+        statusText: "403 Forbidden", gateText: "rbac",
+        points: [
+          "JWT 驗證通過，但 staff 不在允許清單內。",
+          "第二道 rbac 攔截回傳 403，未寫入資料庫。"
+        ],
+        drawerTitle: "403 回應 JSON",
+        code: `// 請求標頭：Bearer (role: "staff")
+{
+"code": "INSUFFICIENT_ROLE",
+"error": "Forbidden",
+"message": "角色權限不足，無法存取此路由。",
+"currentRole": "staff",
+"requiredRoles": ["admin"]
+}`,
+        identity: "staff", runAnim: true
+      },
+      {
+        badge: "步驟 4 / 4", type: "safe", title: "admin → 200",
+        statusText: "200 OK", gateText: "全部通過",
+        points: [
+          "兩道中介層皆放行，先寫入稽核紀錄至 4 筆。",
+          "收到資料庫 ACK 後，才回傳 200 OK 給瀏覽器。"
+        ],
+        drawerTitle: "200 OK 回應 JSON",
+        code: `// 請求標頭：Bearer (role: "admin")
+{
+"status": 200,
+"message": "DELETE /api/v1/projects/5 執行成功",
+"currentRole": "admin",
+"auditLogId": "#04"
+}`,
+        identity: "admin", runAnim: true
+      }
+    ];
+
+    // =========================================================
+    // 3. 應用程式狀態
+    // =========================================================
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = reducedMotionQuery.matches;
+    reducedMotionQuery.addEventListener("change", e => { prefersReducedMotion = e.matches; });
+
+    function initialLogs() {
+      return ["#03 PUT", "#02 POST", "#01 GET"];
+    }
+
+    const state = {
+      mode: "lesson", // "lesson" | "lab"
+      matrix: createDefaultMatrix(),
+      // 動畫示範狀態
+      lessonStep: 0,
+      lessonElapsed: 0,
+      lessonAutoPlay: false,
+      lessonHoldElapsed: 0,
+      lessonResult: null,
+      lessonDbCount: 3,
+      lessonLogs: initialLogs(),
+      lessonCommitted: false,
+      // 權限實驗台狀態
+      selectedRole: "staff",
+      labEndpointKey: "delete-project",
+      labResult: null,
+      labElapsed: 0,
+      labRunning: false,
+      labRunId: 0,
+      labCommittedRunId: -1,
+      labDbCount: 3,
+      labLogs: initialLogs()
+    };
+
+    // =========================================================
+    // 4. DOM 參照
+    // =========================================================
+    const appEl = document.getElementById("app");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const fsIconExpand = document.getElementById("fs-icon-expand");
+    const fsIconCompress = document.getElementById("fs-icon-compress");
+    const viewLesson = document.getElementById("view-lesson");
+    const viewLab = document.getElementById("view-lab");
+    const lessonWrap = document.getElementById("lesson-stage-wrap");
+    const labWrap = document.getElementById("lab-stage-wrap");
+    const lessonCanvas = document.getElementById("lesson-canvas");
+    const lessonCtx = lessonCanvas.getContext("2d");
+    const labCanvas = document.getElementById("lab-canvas");
+    const labCtx = labCanvas.getContext("2d");
+
+    const lessonDock = document.getElementById("lesson-mode-dock");
+    const labDock = document.getElementById("lab-mode-dock");
+    const dockBtns = Array.from(document.querySelectorAll(".dock-btn"));
+
+    const stepPills = Array.from(document.querySelectorAll(".step-pill"));
+    const lBadge = document.getElementById("l-badge");
+    const lTitle = document.getElementById("l-title");
+    const lStatus = document.getElementById("l-status");
+    const lGate = document.getElementById("l-gate");
+    const lPoints = document.getElementById("l-points");
+    const lDrawerTitle = document.getElementById("l-drawer-title");
+    const lDrawerCode = document.getElementById("l-drawer-code");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnReplay = document.getElementById("btn-replay");
+    const btnAutoPlay = document.getElementById("btn-autoplay");
+    const btnNext = document.getElementById("btn-next");
+
+    const matrixTbody = document.getElementById("matrix-tbody");
+    const btnResetMatrix = document.getElementById("btn-reset-matrix");
+    const btnClearLogs = document.getElementById("btn-clear-logs");
+    const roleChips = Array.from(document.querySelectorAll(".role-chip"));
+    const apiBtns = Array.from(document.querySelectorAll(".api-btn"));
+    const labEndpointTitle = document.getElementById("lab-endpoint-title");
+    const labStatusPill = document.getElementById("lab-status-pill");
+    const labJsonBox = document.getElementById("lab-json-box");
+
+    // 抽屜控制
+    function bindDrawer(btnId, drawerId, arrowId) {
+      const btn = document.getElementById(btnId);
+      const drawer = document.getElementById(drawerId);
+      const arrow = document.getElementById(arrowId);
+      btn.addEventListener("click", () => {
+        const open = drawer.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(open));
+        arrow.textContent = open ? "▼" : "▲";
+      });
+      drawer.querySelector(".drawer-close").addEventListener("click", () => {
+        drawer.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+        arrow.textContent = "▲";
+      });
+    }
+    bindDrawer("btn-lesson-drawer", "lesson-drawer", "l-drawer-arrow");
+    bindDrawer("btn-lab-drawer", "lab-drawer", "lab-drawer-arrow");
+
+    // =========================================================
+    // 5. High-DPI Canvas 繪圖工具與幾何布局演算法
+    // =========================================================
+    function resizeCanvas(canvas, ctx, wrap) {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return { w: 0, h: 0 };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tw = Math.floor(rect.width * dpr);
+      const th = Math.floor(rect.height * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    const ro = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          resizeCanvas(lessonCanvas, lessonCtx, lessonWrap);
+          resizeCanvas(labCanvas, labCtx, labWrap);
+        })
+      : null;
+    if (ro) {
+      ro.observe(lessonWrap);
+      ro.observe(labWrap);
+    }
+
+    function rRect(ctx, x, y, w, h, r) {
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawGrid(ctx, W, H) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.065)";
+      ctx.lineWidth = 1;
+      const step = 36;
+      for (let x = (W % step) / 2; x < W; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = (H % step) / 2; y < H; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function draw25DBox(ctx, x, y, w, h, dx, dy, front, side, top, stroke = "#1e293b", lw = 2.2) {
+      ctx.save();
+      ctx.fillStyle = "rgba(30, 41, 59, 0.09)";
+      rRect(ctx, x + dx + 5, y + 8, w, h, 12);
+      ctx.fill();
+
+      if (dy < 0) {
+        ctx.beginPath();
+        ctx.moveTo(x + 6, y);
+        ctx.lineTo(x + dx + 6, y + dy);
+        ctx.lineTo(x + w + dx - 6, y + dy);
+        ctx.lineTo(x + w - 6, y);
+        ctx.closePath();
+        ctx.fillStyle = top;
+        ctx.fill();
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(x + w - 3, y + 5);
+      ctx.lineTo(x + w + dx, y + dy + 6);
+      ctx.lineTo(x + w + dx, y + h + dy - 4);
+      ctx.lineTo(x + w - 3, y + h - 4);
+      ctx.closePath();
+      ctx.fillStyle = side;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+
+      rRect(ctx, x, y, w, h, 12);
+      ctx.fillStyle = front;
+      ctx.fill();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPacketPill(ctx, cx, cy, text, bg, fg, border) {
+      ctx.save();
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+      const tw = ctx.measureText(text).width;
+      const w = tw + 20;
+      const h = 30;
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+      rRect(ctx, x, y + 3, w, h, 15);
+      ctx.fill();
+
+      ctx.fillStyle = bg;
+      rRect(ctx, x, y, w, h, 15);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, cx, cy + 1);
+      ctx.restore();
+    }
+
+    /**
+      * 計算嚴格不重疊的 2.5D 三實體與雙通道幾何座標
+      */
+    function computeSceneLayout(W, H, topSafe, bottomSafe) {
+      const padX = Math.max(14, Math.min(28, W * 0.028));
+      const availW = Math.max(300, W - padX * 2);
+      const availH = Math.max(180, H - topSafe - bottomSafe);
+      const cy = topSafe + availH * 0.5;
+
+      const bDepthX = 8;
+      const sDepthX = 10;
+
+      // 依比例分配實體寬度，保留充足餘裕給兩條通道
+      const bw = Math.min(198, Math.max(122, availW * 0.21));
+      const sw = Math.min(372, Math.max(220, availW * 0.37));
+      const dbW = Math.min(156, Math.max(116, availW * 0.16));
+
+      const usedW = bw + bDepthX + sw + sDepthX + dbW;
+      const leftover = Math.max(60, availW - usedW);
+      const ch1 = leftover * 0.54;
+      const ch2 = leftover * 0.46;
+
+      const bx = padX;
+      const browserOuterRight = bx + bw + bDepthX;
+      const sx = browserOuterRight + ch1;
+      const serverOuterRight = sx + sw + sDepthX;
+      const dbX = serverOuterRight + ch2;
+
+      const bh = Math.min(220, Math.max(166, availH * 0.72));
+      const sh = Math.min(242, Math.max(186, availH * 0.80));
+      const dbH = Math.min(208, Math.max(162, availH * 0.68));
+
+      return {
+        cy,
+        bDepthX, sDepthX,
+        browser: { x: bx, y: cy - bh / 2, w: bw, h: bh, outerRight: browserOuterRight },
+        server: { x: sx, y: cy - sh / 2, w: sw, h: sh, outerRight: serverOuterRight },
+        db: { x: dbX, y: cy - dbH / 2, w: dbW, h: dbH },
+        ch1Mid: browserOuterRight + ch1 / 2,
+        ch2Mid: serverOuterRight + ch2 / 2
+      };
+    }
+
+    /**
+      * 共用 4 圖層繪製函式（保證封包永遠在最上層、絕無遮擋）
+      */
+    function renderScene(ctx, W, H, topSafe, bottomSafe, vm) {
+      ctx.clearRect(0, 0, W, H);
+      // 圖層 1：工程網格背景
+      drawGrid(ctx, W, H);
+      if (W < 280 || H < 180) return;
+
+      const L = computeSceneLayout(W, H, topSafe, bottomSafe);
+      const B = L.browser;
+      const S = L.server;
+      const D = L.db;
+
+      // 圖層 2：靜態虛線連接軌道
+      ctx.save();
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(B.outerRight, L.cy);
+      ctx.lineTo(S.x, L.cy);
+      ctx.stroke();
+
+      ctx.strokeStyle = vm.dbPulse ? "rgba(109, 40, 217, 0.78)" : "rgba(100, 116, 139, 0.38)";
+      ctx.beginPath();
+      ctx.moveTo(S.outerRight, L.cy);
+      ctx.lineTo(D.x, L.cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 圖層 3：三大 2.5D 實體（下方絕不放任何外掛膠囊標籤）
+      // 3.1 前端瀏覽器
+      draw25DBox(ctx, B.x, B.y, B.w, B.h, L.bDepthX, -6, "#fffdf9", "#cbd5e1", "#f8fafc", "#1e293b", 2.2);
+      // 標題列
+      ctx.fillStyle = "#f1f5f9";
+      rRect(ctx, B.x + 2, B.y + 2, B.w - 4, 28, 10);
+      ctx.fill();
+      ["#ef4444", "#f59e0b", "#10b981"].forEach((c, i) => {
+        ctx.beginPath();
+        ctx.arc(B.x + 14 + i * 13, B.y + 16, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = c; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = "#1e293b"; ctx.stroke();
+      });
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("瀏覽器", B.x + 54, B.y + 16);
+
+      // 網址列（強制 clip 防溢出）
+      const urlY = B.y + 38;
+      rRect(ctx, B.x + 8, urlY, B.w - 16, 26, 6);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "#94a3b8"; ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(B.x + 12, urlY + 1, B.w - 24, 24);
+      ctx.clip();
+      ctx.font = '700 15px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+      ctx.fillText(vm.urlText, B.x + B.w / 2, urlY + 13);
+      ctx.restore();
+
+      // 身分標籤膠囊
+      const idY = urlY + 34;
+      rRect(ctx, B.x + 8, idY, B.w - 16, 30, 8);
+      ctx.fillStyle = "#0f172a"; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = vm.idBorder; ctx.stroke();
+      ctx.font = '700 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.fillStyle = vm.idColor;
+      ctx.textAlign = "center";
+      ctx.fillText(vm.idText, B.x + B.w / 2, idY + 15);
+
+      // 瀏覽器結果狀態區
+      const stY = idY + 38;
+      const stH = Math.max(38, B.y + B.h - stY - 10);
+      rRect(ctx, B.x + 8, stY, B.w - 16, stH, 8);
+      ctx.fillStyle = vm.browserBg; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = vm.browserBorder; ctx.stroke();
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.fillStyle = vm.browserFg;
+      ctx.textAlign = "center";
+      ctx.fillText(vm.browserStatus, B.x + B.w / 2, stY + stH / 2 + 1);
+
+      // 3.2 後端 API 伺服器機櫃（四個獨立不重疊區塊）
+      draw25DBox(ctx, S.x, S.y, S.w, S.h, L.sDepthX, -7, "#e2e8f0", "#64748b", "#cbd5e1", "#1e293b", 2.3);
+
+      // 區塊 1：機櫃標題列（高 26px）
+      const sHeadY = S.y + 8;
+      rRect(ctx, S.x + 10, sHeadY, S.w - 20, 26, 7);
+      ctx.fillStyle = "#1e293b"; ctx.fill();
+      ctx.font = '800 15px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "left";
+      ctx.fillText("API Server", S.x + 20, sHeadY + 13);
+      ["#ef4444", "#f59e0b", "#10b981"].forEach((c, i) => {
+        ctx.beginPath();
+        ctx.arc(S.x + S.w - 50 + i * 14, sHeadY + 13, 4, 0, Math.PI * 2);
+        ctx.fillStyle = c; ctx.fill();
+      });
+
+      // 區塊 2：獨立路由與允許清單資訊列（高 26px，與下方保持 >= 10px 間距）
+      const infoY = sHeadY + 34;
+      rRect(ctx, S.x + 10, infoY, S.w - 20, 26, 7);
+      ctx.fillStyle = "#f8fafc"; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = "#94a3b8"; ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(S.x + 14, infoY + 1, S.w - 28, 24);
+      ctx.clip();
+      ctx.font = '700 15px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+      ctx.fillText(`${vm.routeShort} ｜ 允許: ${vm.allowShort}`, S.x + S.w / 2, infoY + 13);
+      ctx.restore();
+
+      // 區塊 3：三節點水平管線（auth → rbac → Ctrl）
+      const nodesTop = infoY + 38;
+      const barH = 22;
+      const nodesBot = S.y + S.h - barH - 18;
+      const nodeH = Math.max(66, nodesBot - nodesTop);
+      const nodeGap = 14;
+      const innerW = S.w - 20;
+      const nodeW = (innerW - nodeGap * 2) / 3;
+      const n1x = S.x + 10;
+      const n2x = n1x + nodeW + nodeGap;
+      const n3x = n2x + nodeW + nodeGap;
+      const nodeCy = nodesTop + nodeH / 2;
+
+      drawPipeNode(ctx, n1x, nodesTop, nodeW, nodeH, "auth", vm.authState, vm.authLabel);
+      drawPipeNode(ctx, n2x, nodesTop, nodeW, nodeH, "rbac", vm.rbacState, vm.rbacLabel);
+      drawPipeNode(ctx, n3x, nodesTop, nodeW, nodeH, "Ctrl", vm.ctrlState, vm.ctrlLabel);
+
+      // 節點間箭頭
+      ctx.font = '900 16px -apple-system, sans-serif';
+      ctx.fillStyle = "#475569";
+      ctx.textAlign = "center";
+      ctx.fillText("→", n1x + nodeW + nodeGap / 2, nodeCy);
+      ctx.fillText("→", n2x + nodeW + nodeGap / 2, nodeCy);
+
+      // 區塊 4：底部因果進度條
+      const barY = S.y + S.h - barH - 8;
+      rRect(ctx, S.x + 10, barY, S.w - 20, barH, 6);
+      ctx.fillStyle = vm.stageBarBg; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = vm.stageBarBorder; ctx.stroke();
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.fillStyle = vm.stageBarFg;
+      ctx.textAlign = "center";
+      ctx.fillText(vm.stageBarText, S.x + S.w / 2, barY + barH / 2 + 1);
+
+      // 3.3 右側淡紫色圓柱資料庫（稽核紀錄）
+      const rx = D.w / 2;
+      const ry = 15;
+      const dCx = D.x + rx;
+      const topY = D.y + ry;
+      const botY = D.y + D.h - ry;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(109, 40, 217, 0.14)";
+      ctx.beginPath();
+      ctx.ellipse(dCx + 4, botY + 8, rx * 0.96, ry * 0.95, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(D.x, topY);
+      ctx.lineTo(D.x, botY);
+      ctx.ellipse(dCx, botY, rx, ry, 0, Math.PI, 0, true);
+      ctx.lineTo(D.x + D.w, topY);
+      ctx.closePath();
+      ctx.fillStyle = vm.dbPulse ? "#ddd6fe" : "#ede9fe";
+      ctx.fill();
+      ctx.lineWidth = vm.dbPulse ? 3 : 2.3;
+      ctx.strokeStyle = "#6d28d9";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(dCx, topY, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = vm.dbPulse ? "#c4b5fd" : "#ddd6fe";
+      ctx.fill();
+      ctx.lineWidth = 2.3;
+      ctx.strokeStyle = "#6d28d9";
+      ctx.stroke();
+
+      // 頂蓋文字
+      ctx.fillStyle = "#4c1d95";
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("稽核紀錄", dCx, topY);
+
+      // 總筆數
+      ctx.font = '900 19px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = vm.dbPulse ? "#059669" : "#4c1d95";
+      ctx.fillText(`${vm.dbCount} 筆`, dCx, topY + (botY - topY) * 0.28);
+
+      // 最新最多 2 筆精簡紀錄列（寬度寬裕絕不截斷）
+      const visibleLogs = vm.logs.slice(0, 2);
+      visibleLogs.forEach((logStr, i) => {
+        const ly = topY + (botY - topY) * 0.50 + i * 28;
+        rRect(ctx, D.x + 8, ly, D.w - 16, 24, 6);
+        ctx.fillStyle = (i === 0 && vm.dbPulse) ? "#d1fae5" : "rgba(255,255,255,0.88)";
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = (i === 0 && vm.dbPulse) ? "#059669" : "#a78bfa";
+        ctx.stroke();
+        ctx.font = '700 15px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = (i === 0 && vm.dbPulse) ? "#065f46" : "#4c1d95";
+        ctx.fillText(logStr, dCx, ly + 12);
+      });
+      ctx.restore();
+
+      // 圖層 4：所有動態封包（永遠顯示在最上層，絕不可被實體厚度或資料庫遮擋）
+      if (vm.packet) {
+        const p = vm.packet;
+        const xMap = {
+          browser: B.outerRight - 6,
+          ch1: L.ch1Mid,
+          auth: n1x + nodeW / 2,
+          rbac: n2x + nodeW / 2,
+          ctrl: n3x + nodeW / 2,
+          ch2: L.ch2Mid,
+          db: D.x + 8
+        };
+        const px = xMap[p.from] + (xMap[p.to] - xMap[p.from]) * p.t;
+        const py = L.cy - (p.lift || 0) - (p.arc || 0) * Math.sin(p.t * Math.PI);
+        drawPacketPill(ctx, px, py, p.label, p.bg, p.fg, p.border);
+      }
+    }
+
+    function drawPipeNode(ctx, x, y, w, h, title, st, label) {
+      let bg = "#ffffff", border = "#64748b", headBg = "#334155", fg = "#334155";
+      if (st === "active") { bg = "#dbeafe"; border = "#2563eb"; headBg = "#2563eb"; fg = "#1e3a8a"; }
+      else if (st === "pass" || st === "done") { bg = "#ecfdf5"; border = "#059669"; headBg = "#059669"; fg = "#065f46"; }
+      else if (st === "fail") { bg = "#fef2f2"; border = "#dc2626"; headBg = "#dc2626"; fg = "#991b1b"; }
+      else if (st === "skip") { bg = "#f1f5f9"; border = "#94a3b8"; headBg = "#94a3b8"; fg = "#64748b"; }
+
+      ctx.save();
+      rRect(ctx, x, y, w, h, 9);
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = border; ctx.stroke();
+
+      ctx.fillStyle = headBg;
+      rRect(ctx, x + 2, y + 2, w - 4, 24, 7);
+      ctx.fill();
+      ctx.font = '800 15px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, x + w / 2, y + 14);
+
+      ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      ctx.fillStyle = fg;
+      ctx.fillText(label, x + w / 2, y + 26 + (h - 28) / 2, w - 10);
+      ctx.restore();
+    }
+
+    // =========================================================
+    // 6. 將統一請求結果與動畫時間轉換為繪圖視圖模型
+    // =========================================================
+    function buildViewModel(result, elapsed, dbCount, logs, fallbackEp, fallbackIdentity, matrix, onDbCommit) {
+      const ep = result ? result.ep : fallbackEp;
+      const identity = result ? result.identity : fallbackIdentity;
+      const idInfo = IDENTITY_INFO[identity];
+      const allowedRoles = result ? result.allowedRoles : getAllowedRoles(matrix, ep.key);
+
+      const vm = {
+        urlText: ep.path,
+        routeShort: `${ep.method} ${ep.shortPath}`,
+        allowShort: formatAllowShort(allowedRoles),
+        idText: idInfo.badge,
+        idBorder: identity === "none" ? "#ef4444" : identity === "expired" ? "#f59e0b" : "#10b981",
+        idColor: identity === "none" ? "#fca5a5" : identity === "expired" ? "#fde68a" : "#6ee7b7",
+        browserBg: "#f8fafc",
+        browserBorder: "#cbd5e1",
+        browserFg: "#475569",
+        browserStatus: "待送出請求",
+        authState: "idle", authLabel: "待檢查",
+        rbacState: "idle", rbacLabel: "待比對",
+        ctrlState: "idle", ctrlLabel: "待處理",
+        stageBarBg: "#f1f5f9", stageBarBorder: "#cbd5e1", stageBarFg: "#334155", stageBarText: "待命",
+        dbPulse: false,
+        dbCount,
+        logs,
+        packet: null
+      };
+
+      if (!result) return vm;
+
+      // 401 攔截時序（總長 2.2s）
+      if (result.status === 401) {
+        const t = prefersReducedMotion ? 1 : Math.min(1, elapsed / 2.2);
+        if (t < 0.34) {
+          vm.browserStatus = "等待回應...";
+          vm.stageBarText = "1. 檢查 JWT";
+          vm.packet = { from: "browser", to: "auth", t: t / 0.34, label: `${ep.method} ▶`, bg: "#475569", fg: "#fff", border: "#1e293b", lift: 18 };
+        } else if (t < 0.62) {
+          vm.browserStatus = "等待回應...";
+          vm.authState = "fail";
+          vm.authLabel = identity === "none" ? "✕ 無標頭" : "✕ 過期";
+          vm.rbacState = "skip";
+          vm.rbacLabel = "略過";
+          vm.ctrlLabel = "未執行";
+          vm.stageBarBg = "#fee2e2"; vm.stageBarBorder = "#dc2626"; vm.stageBarFg = "#991b1b";
+          vm.stageBarText = "1. auth 攔截";
+        } else {
+          vm.authState = "fail";
+          vm.authLabel = identity === "none" ? "✕ 無標頭" : "✕ 過期";
+          vm.rbacState = "skip"; vm.rbacLabel = "略過";
+          vm.ctrlLabel = "未執行";
+          vm.stageBarBg = "#fee2e2"; vm.stageBarBorder = "#dc2626"; vm.stageBarFg = "#991b1b";
+          vm.stageBarText = "回傳 401";
+          const rt = Math.min(1, (t - 0.62) / 0.38);
+          vm.packet = { from: "auth", to: "browser", t: rt, label: "◀ 401", bg: "#dc2626", fg: "#fff", border: "#7f1d1d", lift: 22 };
+          if (rt > 0.92) {
+            vm.browserBg = "#fee2e2"; vm.browserBorder = "#dc2626"; vm.browserFg = "#991b1b";
+            vm.browserStatus = "401 未登入";
+          } else {
+            vm.browserStatus = "等待回應...";
+          }
+        }
+        return vm;
+      }
+
+      // 403 攔截時序（總長 2.8s）
+      if (result.status === 403) {
+        const t = prefersReducedMotion ? 1 : Math.min(1, elapsed / 2.8);
+        if (t < 0.25) {
+          vm.browserStatus = "等待回應...";
+          vm.stageBarText = "1. 檢查 JWT";
+          vm.packet = { from: "browser", to: "auth", t: t / 0.25, label: `${ep.method} ▶`, bg: "#d97706", fg: "#fff", border: "#78350f", lift: 18 };
+        } else if (t < 0.50) {
+          vm.browserStatus = "等待回應...";
+          vm.authState = "pass"; vm.authLabel = "✓ 有效";
+          vm.stageBarText = "2. 比對角色";
+          vm.packet = { from: "auth", to: "rbac", t: (t - 0.25) / 0.25, label: `${identity} ▶`, bg: "#059669", fg: "#fff", border: "#064e3b", lift: 18 };
+        } else if (t < 0.72) {
+          vm.browserStatus = "等待回應...";
+          vm.authState = "pass"; vm.authLabel = "✓ 有效";
+          vm.rbacState = "fail"; vm.rbacLabel = "✕ 不足";
+          vm.ctrlLabel = "未執行";
+          vm.stageBarBg = "#fef3c7"; vm.stageBarBorder = "#d97706"; vm.stageBarFg = "#92400e";
+          vm.stageBarText = "2. rbac 攔截";
+        } else {
+          vm.authState = "pass"; vm.authLabel = "✓ 有效";
+          vm.rbacState = "fail"; vm.rbacLabel = "✕ 不足";
+          vm.ctrlLabel = "未執行";
+          vm.stageBarBg = "#fef3c7"; vm.stageBarBorder = "#d97706"; vm.stageBarFg = "#92400e";
+          vm.stageBarText = "回傳 403";
+          const rt = Math.min(1, (t - 0.72) / 0.28);
+          vm.packet = { from: "rbac", to: "browser", t: rt, label: "◀ 403", bg: "#dc2626", fg: "#fff", border: "#7f1d1d", lift: 22 };
+          if (rt > 0.92) {
+            vm.browserBg = "#fef3c7"; vm.browserBorder = "#d97706"; vm.browserFg = "#92400e";
+            vm.browserStatus = "403 權限不足";
+          } else {
+            vm.browserStatus = "等待回應...";
+          }
+        }
+        return vm;
+      }
+
+      // 200 / 201 成功路徑（嚴格先寫入資料庫取得 ACK，再回傳 200 OK，總長 3.6s）
+      const t = prefersReducedMotion ? 1 : Math.min(1, elapsed / 3.6);
+      if (t < 0.16) {
+        vm.browserStatus = "等待回應...";
+        vm.stageBarText = "1. 檢查 JWT";
+        vm.packet = { from: "browser", to: "auth", t: t / 0.16, label: `${ep.method} ▶`, bg: "#2563eb", fg: "#fff", border: "#1e3a8a", lift: 18 };
+      } else if (t < 0.32) {
+        vm.browserStatus = "等待回應...";
+        vm.authState = "pass"; vm.authLabel = "✓ 有效";
+        vm.stageBarText = "2. 比對角色";
+        vm.packet = { from: "auth", to: "rbac", t: (t - 0.16) / 0.16, label: `${identity} ▶`, bg: "#059669", fg: "#fff", border: "#064e3b", lift: 18 };
+      } else if (t < 0.46) {
+        vm.browserStatus = "等待回應...";
+        vm.authState = "pass"; vm.authLabel = "✓ 有效";
+        vm.rbacState = "pass"; vm.rbacLabel = "✓ 符合";
+        vm.stageBarText = "3. 進入 Ctrl";
+        vm.packet = { from: "rbac", to: "ctrl", t: (t - 0.32) / 0.14, label: "放行 ▶", bg: "#059669", fg: "#fff", border: "#064e3b", lift: 18 };
+      } else if (t < 0.64) {
+        vm.browserStatus = "等待回應...";
+        vm.authState = "pass"; vm.authLabel = "✓ 有效";
+        vm.rbacState = "pass"; vm.rbacLabel = "✓ 符合";
+        vm.ctrlState = "active"; vm.ctrlLabel = ep.writesDb ? "寫入紀錄" : "查詢資料";
+        vm.stageBarText = ep.writesDb ? "3. 寫入資料庫" : "3. 查詢資料庫";
+        const ft = (t - 0.46) / 0.18;
+        vm.packet = { from: "ctrl", to: "db", t: ft, label: `${ep.dbOp} ▶`, bg: "#6d28d9", fg: "#fff", border: "#4c1d95", lift: 22 };
+      } else if (t < 0.80) {
+        if (onDbCommit) onDbCommit();
+        vm.browserStatus = "等待回應...";
+        vm.authState = "pass"; vm.authLabel = "✓ 有效";
+        vm.rbacState = "pass"; vm.rbacLabel = "✓ 符合";
+        vm.ctrlState = "active"; vm.ctrlLabel = "等待 ACK";
+        vm.dbPulse = true;
+        vm.stageBarText = "資料庫已提交";
+        const rt = (t - 0.64) / 0.16;
+        vm.packet = { from: "db", to: "ctrl", t: rt, label: "◀ ACK", bg: "#059669", fg: "#fff", border: "#064e3b", lift: 22 };
+      } else {
+        if (onDbCommit) onDbCommit();
+        vm.authState = "pass"; vm.authLabel = "✓ 有效";
+        vm.rbacState = "pass"; vm.rbacLabel = "✓ 符合";
+        vm.ctrlState = "done"; vm.ctrlLabel = "✓ 完成";
+        vm.dbPulse = true;
+        vm.stageBarBg = "#d1fae5"; vm.stageBarBorder = "#059669"; vm.stageBarFg = "#065f46";
+        vm.stageBarText = "完成";
+        const rt = Math.min(1, (t - 0.80) / 0.20);
+        vm.packet = { from: "ctrl", to: "browser", t: rt, label: `◀ ${result.statusText}`, bg: "#059669", fg: "#fff", border: "#064e3b", lift: 22 };
+        if (rt > 0.92) {
+          vm.browserBg = "#d1fae5"; vm.browserBorder = "#059669"; vm.browserFg = "#065f46";
+          vm.browserStatus = ep.okStatus === 201 ? "201 已新增" : "200 OK 已完成";
+        } else {
+          vm.browserStatus = "等待回應...";
+        }
+      }
+      return vm;
+    }
+
+    // =========================================================
+    // 7. 模式 A：動畫示範控制
+    // =========================================================
+    function stopAutoPlay() {
+      state.lessonAutoPlay = false;
+      state.lessonHoldElapsed = 0;
+      btnAutoPlay.classList.remove("playing");
+      btnAutoPlay.setAttribute("aria-pressed", "false");
+      btnAutoPlay.textContent = "連續播";
+    }
+
+    function applyLessonStep(idx, keepAuto = false) {
+      if (!keepAuto) stopAutoPlay();
+      state.lessonStep = Math.max(0, Math.min(LESSON_STEPS.length - 1, idx));
+      const step = LESSON_STEPS[state.lessonStep];
+
+      state.lessonElapsed = 0;
+      state.lessonHoldElapsed = 0;
+      state.lessonCommitted = false;
+      state.lessonDbCount = 3;
+      state.lessonLogs = initialLogs();
+
+      if (step.runAnim) {
+        state.lessonResult = evaluateRequest(step.identity, "delete-project", createDefaultMatrix());
+      } else {
+        state.lessonResult = null;
+      }
+
+      lBadge.textContent = step.badge;
+      lBadge.className = "step-badge" + (step.type !== "neutral" ? ` ${step.type}` : "");
+      lTitle.textContent = step.title;
+
+      lStatus.textContent = step.statusText;
+      lStatus.className = "metric-val" + (step.type !== "neutral" ? ` ${step.type}` : "");
+      lGate.textContent = step.gateText;
+
+      lPoints.innerHTML = step.points.map(p => `<li>${p}</li>`).join("");
+      lDrawerTitle.textContent = step.drawerTitle;
+      lDrawerCode.textContent = step.code;
+
+      stepPills.forEach((pill, i) => pill.classList.toggle("active", i === state.lessonStep));
+      btnPrev.disabled = state.lessonStep === 0;
+      btnNext.disabled = state.lessonStep === LESSON_STEPS.length - 1;
+    }
+
+    stepPills.forEach(p => p.addEventListener("click", () => applyLessonStep(Number(p.dataset.step))));
+    btnPrev.addEventListener("click", () => applyLessonStep(state.lessonStep - 1));
+    btnReplay.addEventListener("click", () => applyLessonStep(state.lessonStep));
+    btnNext.addEventListener("click", () => applyLessonStep(state.lessonStep + 1));
+
+    btnAutoPlay.addEventListener("click", () => {
+      if (state.lessonAutoPlay) {
+        stopAutoPlay();
+      } else {
+        state.lessonAutoPlay = true;
+        btnAutoPlay.classList.add("playing");
+        btnAutoPlay.setAttribute("aria-pressed", "true");
+        btnAutoPlay.textContent = "暫停";
+        applyLessonStep(1, true);
+      }
+    });
+
+    // =========================================================
+    // 8. 模式 B：權限實驗台控制
+    // =========================================================
+    function renderMatrix() {
+      matrixTbody.innerHTML = "";
+      ENDPOINTS.forEach(ep => {
+        const tr = document.createElement("tr");
+
+        const tdApi = document.createElement("td");
+        tdApi.className = "api-col";
+        tdApi.innerHTML = `<span class="m-badge m-${ep.method}">${ep.method}</span><span class="api-txt">${ep.path}</span>`;
+        tr.appendChild(tdApi);
+
+        ROLES.forEach(role => {
+          const td = document.createElement("td");
+          const allowed = Boolean(state.matrix[ep.key][role]);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell-btn";
+          btn.setAttribute("role", "checkbox");
+          btn.setAttribute("aria-checked", String(allowed));
+          btn.setAttribute("aria-label", `${ep.method} ${ep.path} ${role}`);
+          btn.textContent = allowed ? "✓ 允許" : "✕ 禁止";
+          btn.addEventListener("click", () => {
+            state.matrix[ep.key][role] = !state.matrix[ep.key][role];
+            renderMatrix();
+          });
+          td.appendChild(btn);
+          tr.appendChild(td);
+        });
+
+        const tdAllow = document.createElement("td");
+        tdAllow.className = "allow-cell";
+        const allowedList = getAllowedRoles(state.matrix, ep.key);
+        tdAllow.textContent = `[${allowedList.join(", ")}]`;
+        tr.appendChild(tdAllow);
+
+        matrixTbody.appendChild(tr);
+      });
+    }
+
+    function updateRoleChips() {
+      roleChips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.role === state.selectedRole)));
+    }
+
+    function renderLabJson(result) {
+      if (!result) {
+        labEndpointTitle.textContent = "DELETE /api/v1/projects/5";
+        labStatusPill.className = "status-pill";
+        labStatusPill.textContent = "待命";
+        labJsonBox.textContent = "點選 API 按鈕送出請求";
+        return;
+      }
+      labEndpointTitle.textContent = `${result.ep.method} ${result.ep.path}`;
+      labStatusPill.textContent = result.fullStatusText;
+      labStatusPill.className = "status-pill " + (result.status === 401 ? "s-401" : result.status === 403 ? "s-403" : "s-ok");
+      labJsonBox.textContent =
+`Authorization: ${result.headerPreview}
+
+${JSON.stringify(result.json, null, 2)}`;
+    }
+
+    function fireLabRequest(endpointKey) {
+      state.labRunId += 1;
+      state.labEndpointKey = endpointKey;
+      const result = evaluateRequest(state.selectedRole, endpointKey, state.matrix);
+      state.labResult = result;
+      state.labElapsed = 0;
+      state.labRunning = !prefersReducedMotion;
+
+      if (prefersReducedMotion && result.ok && result.ep.writesDb) {
+        commitLabDb();
+      }
+      renderLabJson(result);
+    }
+
+    function commitLabDb() {
+      if (!state.labResult || !state.labResult.ok || !state.labResult.ep.writesDb) return;
+      if (state.labCommittedRunId === state.labRunId) return;
+      state.labCommittedRunId = state.labRunId;
+      state.labDbCount += 1;
+      const idStr = `#${String(state.labDbCount).padStart(2, "0")}`;
+      state.labLogs = [`${idStr} ${state.labResult.ep.logTag}`, ...state.labLogs].slice(0, 4);
+      state.labResult.json.auditLogId = idStr;
+      renderLabJson(state.labResult);
+    }
+
+    btnResetMatrix.addEventListener("click", () => {
+      state.matrix = createDefaultMatrix();
+      renderMatrix();
+    });
+
+    btnClearLogs.addEventListener("click", () => {
+      state.labDbCount = 0;
+      state.labLogs = [];
+    });
+
+    roleChips.forEach(c => {
+      c.addEventListener("click", () => {
+        state.selectedRole = c.dataset.role;
+        updateRoleChips();
+      });
+    });
+
+    apiBtns.forEach(b => {
+      b.addEventListener("click", () => fireLabRequest(b.dataset.api));
+    });
+
+    // =========================================================
+    // 9. 模式切換與鍵盤快捷鍵
+    // =========================================================
+    function switchMode(mode) {
+      state.mode = mode;
+      const isLesson = mode === "lesson";
+      viewLesson.classList.toggle("hidden", !isLesson);
+      viewLab.classList.toggle("hidden", isLesson);
+      dockBtns.forEach(b => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      if (!isLesson) stopAutoPlay();
+      requestAnimationFrame(() => {
+        syncAppLayout();
+        resizeCanvas(lessonCanvas, lessonCtx, lessonWrap);
+        resizeCanvas(labCanvas, labCtx, labWrap);
+      });
+    }
+
+    dockBtns.forEach(b => b.addEventListener("click", () => switchMode(b.dataset.mode)));
+
+    window.addEventListener("keydown", e => {
+      if (state.mode !== "lesson") return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        applyLessonStep(state.lessonStep + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        applyLessonStep(state.lessonStep - 1);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        if (state.lessonAutoPlay) stopAutoPlay();
+        else applyLessonStep(state.lessonStep);
+      } else if (e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        applyLessonStep(state.lessonStep);
+      }
+    });
+
+    // =========================================================
+    // 10. 主動畫迴圈
+    // =========================================================
+    let lastNow = performance.now();
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+
+      if (state.mode === "lesson") {
+        state.lessonElapsed += dt;
+        const step = LESSON_STEPS[state.lessonStep];
+        const dur = step.statusText === "401 Unauthorized" ? 2.2 : step.statusText === "403 Forbidden" ? 2.8 : 3.6;
+
+        if (state.lessonAutoPlay && (prefersReducedMotion || state.lessonElapsed >= dur)) {
+          state.lessonHoldElapsed += dt;
+          if (state.lessonHoldElapsed >= 1.1) {
+            if (state.lessonStep < LESSON_STEPS.length - 1) {
+              applyLessonStep(state.lessonStep + 1, true);
+            } else {
+              stopAutoPlay();
+            }
+          }
+        }
+
+        const { w, h } = resizeCanvas(lessonCanvas, lessonCtx, lessonWrap);
+        const dockH = lessonDock.offsetHeight || 44;
+        const bottomSafe = dockH + 22;
+        const pillsBar = lessonWrap.querySelector(".step-pills-bar");
+        let topSafe = 62;
+        if (pillsBar) {
+          const pr = pillsBar.getBoundingClientRect();
+          const wr = lessonWrap.getBoundingClientRect();
+          if (pr.height > 0) topSafe = Math.max(54, Math.ceil(pr.bottom - wr.top) + 12);
+        }
+
+        const vm = buildViewModel(
+          state.lessonResult,
+          state.lessonElapsed,
+          state.lessonDbCount,
+          state.lessonLogs,
+          ENDPOINTS[3],
+          step.identity,
+          createDefaultMatrix(),
+          () => {
+            if (!state.lessonCommitted && state.lessonResult && state.lessonResult.ok) {
+              state.lessonCommitted = true;
+              state.lessonDbCount = 4;
+              state.lessonLogs = ["#04 DELETE", "#03 PUT", "#02 POST"];
+            }
+          }
+        );
+        renderScene(lessonCtx, w, h, topSafe, bottomSafe, vm);
+      }
+
+      if (state.mode === "lab") {
+        if (state.labRunning) state.labElapsed += dt;
+        const { w, h } = resizeCanvas(labCanvas, labCtx, labWrap);
+        const dockH = labDock.offsetHeight || 44;
+        const bottomSafe = dockH + 20;
+        const topSafe = 16;
+        const ep = ENDPOINTS.find(e => e.key === state.labEndpointKey) || ENDPOINTS[3];
+
+        const vm = buildViewModel(
+          state.labResult,
+          state.labElapsed,
+          state.labDbCount,
+          state.labLogs,
+          ep,
+          state.selectedRole,
+          state.matrix,
+          commitLabDb
+        );
+        renderScene(labCtx, w, h, topSafe, bottomSafe, vm);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function syncAppLayout() {
+      const isEmbedded = Boolean(appEl.closest(".slide-body-sandbox"));
+      const isFs = getFullscreenElement() === appEl;
+      if (!isEmbedded && !isFs) {
+        if (window.innerWidth > 960) {
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          document.body.style.height = "100dvh";
+        } else {
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          document.body.style.height = "";
+        }
+      }
+      appEl.classList.toggle("is-compact", !isFs && window.innerWidth > 960 && appEl.clientHeight > 0 && appEl.clientHeight < 710);
+    }
+
+    function syncFullscreenUI() {
+      const isFs = getFullscreenElement() === appEl;
+      fsIconExpand.classList.toggle("hidden", isFs);
+      fsIconCompress.classList.toggle("hidden", !isFs);
+      btnFullscreen.setAttribute("aria-pressed", String(isFs));
+      btnFullscreen.setAttribute("title", isFs ? "退出全螢幕" : "全螢幕切換");
+      btnFullscreen.setAttribute("aria-label", isFs ? "退出全螢幕" : "切換全螢幕");
+      requestAnimationFrame(() => {
+        syncAppLayout();
+        resizeCanvas(lessonCanvas, lessonCtx, lessonWrap);
+        resizeCanvas(labCanvas, labCtx, labWrap);
+      });
+    }
+
+    btnFullscreen.addEventListener("click", () => {
+      if (!getFullscreenElement()) {
+        if (appEl.requestFullscreen) appEl.requestFullscreen();
+        else if (appEl.webkitRequestFullscreen) appEl.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    });
+
+    document.addEventListener("fullscreenchange", syncFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+    window.addEventListener("resize", () => {
+      syncAppLayout();
+      resizeCanvas(lessonCanvas, lessonCtx, lessonWrap);
+      resizeCanvas(labCanvas, labCtx, labWrap);
+    });
+    window.addEventListener("load", syncAppLayout);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(syncAppLayout).observe(appEl);
+    }
+
+    // 初始化啟動
+    syncAppLayout();
+    applyLessonStep(0);
+    renderMatrix();
+    updateRoleChips();
+    renderLabJson(null);
+    requestAnimationFrame(tick);
+  })();
+</script>
