@@ -237,8 +237,8 @@
                 <li>{{ . }}</li>
                 {{ end }}
               </ul>
-              {{ else if .Params.description }}
-              <p class="card-text post-summary">{{ .Params.description }}</p>
+              {{ else if .Description }}
+              <p class="card-text post-summary">{{ .Description }}</p>
               {{ else if .Summary }}
               <p class="card-text post-summary">{{ .Summary | plainify }}</p>
               {{ end }}

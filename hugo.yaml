@@ -26,7 +26,7 @@ module:
 
 languages:
   en:
-    languageName: English
+    label: English
     weight: 1
     params:
       locale: en
@@ -37,7 +37,7 @@ languages:
           enable: false
       
   zh-tw:
-    languageName: 繁體中文
+    label: 繁體中文
     weight: 2
     params:
       locale: zh-tw
